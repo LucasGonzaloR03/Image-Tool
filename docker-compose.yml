@@ -1,0 +1,68 @@
+services:
+  backend-node:
+    build: ./backend/node
+    container_name: image-toolkit-backend
+    ports:
+      - "3001:3001"
+      - "3002:3002"
+    environment:
+      - PYTHON_GATEWAY_URL=http://api_gateway:8000/process
+      - PYTHON_GATEWAY_API_KEY=${PYTHON_GATEWAY_API_KEY}
+      - API_KEY=${NODE_API_KEY}
+      - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}
+      - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY}
+      - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET}
+    volumes:
+      - ./backend/node:/app
+      - /app/node_modules
+    depends_on:
+      - api_gateway
+    restart: unless-stopped
+
+  api_gateway:
+    build: ./backend/python/api_gateway
+    container_name: image-toolkit-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - GATEWAY_API_KEY=${GATEWAY_API_KEY}
+      - UPSCALE_SERVICE_URL=http://upscale_service:10000/upscale
+      - REMOVEBG_SERVICE_URL=http://removebg_service:10000/remove-bg
+      - UPSCALE_API_KEY=${UPSCALE_API_KEY}
+      - REMOVEBG_API_KEY=${REMOVEBG_API_KEY}
+      - BACKEND_NODE_URL=http://backend-node:3001
+    depends_on:
+      - upscale_service
+      - removebg_service
+    restart: unless-stopped
+
+  upscale_service:
+    build: ./backend/python/services/upscale_service
+    container_name: image-toolkit-upscale
+    ports:
+      - "10001:10000"
+    environment:
+      - API_KEY=${UPSCALE_API_KEY}
+    restart: unless-stopped
+
+  removebg_service:
+    build: ./backend/python/services/removebg_service
+    container_name: image-toolkit-removebg
+    ports:
+      - "10002:10000"
+    environment:
+      - API_KEY=${REMOVEBG_API_KEY}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        - VITE_API_URL=http://localhost:3001/api
+        - VITE_API_KEY=${NODE_API_KEY}
+    container_name: image-toolkit-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend-node
+    restart: unless-stopped

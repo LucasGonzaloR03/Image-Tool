@@ -1,0 +1,22 @@
+# ========= Core =========
+fastapi==0.115.11
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+gunicorn==22.0.0
+slowapi==0.1.9
+
+# ========= Image processing =========
+Pillow
+numpy
+
+# ========= Remove background =========
+rembg>=2.0.60
+onnxruntime>=1.19.2
+
+# ========= Utils =========
+requests==2.32.3
+
+# ========= Testing =========
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
